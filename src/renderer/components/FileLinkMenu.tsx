@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { Copy, ExternalLink, FolderSearch, ListTree } from 'lucide-react';
+import type { LocatedPath } from '../../shared/ipc';
 import { openFile } from '../core/dockActions';
 import { revealInFiles } from '../core/reveal';
 import { ContextMenu, type ContextMenuItem } from './ContextMenu';
@@ -8,9 +9,7 @@ const ICON = { size: 15, strokeWidth: 1.5 };
 /** Short enough that a click still feels instant, long enough to tell it from a double-click. */
 const DOUBLE_CLICK_MS = 250;
 
-export interface FileLinkTarget {
-  path: string;
-  isDirectory: boolean;
+export interface FileLinkTarget extends LocatedPath {
   x: number;
   y: number;
 }
@@ -32,8 +31,8 @@ export function cancelSingleClick(): void {
 
 function items(target: FileLinkTarget): ContextMenuItem[] {
   return [
-    { label: 'Show in Files', icon: <ListTree {...ICON} />, onSelect: () => revealInFiles(target.path) },
-    ...(target.isDirectory ? [] : [{ label: 'Open', icon: <ExternalLink {...ICON} />, onSelect: () => openFile(target.path) }]),
+    ...(target.isOutside ? [] : [{ label: 'Show in Files', icon: <ListTree {...ICON} />, onSelect: () => revealInFiles(target.path) }]),
+    ...(target.isDirectory || target.isOutside ? [] : [{ label: 'Open', icon: <ExternalLink {...ICON} />, onSelect: () => openFile(target.path) }]),
     { label: 'Reveal in Finder', icon: <FolderSearch {...ICON} />, onSelect: () => window.vision.fs.revealInFinder(target.path) },
     { label: 'Copy Path', icon: <Copy {...ICON} />, onSelect: () => void navigator.clipboard.writeText(target.path) },
   ];

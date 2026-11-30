@@ -152,6 +152,10 @@
 }
 
 .markdown table {
+  /* A table wider than its box scrolls inside it. */
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
 }
 
