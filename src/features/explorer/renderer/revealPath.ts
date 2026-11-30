@@ -27,9 +27,12 @@ export async function revealPath(path: string): Promise<void> {
     }
   }
   useTree.getState().select(path);
+  const focusedBefore = document.activeElement;
   requestAnimationFrame(() => {
     const row = document.querySelector<HTMLElement>(`[role="treeitem"][data-path="${CSS.escape(path)}"]`);
     row?.scrollIntoView({ block: 'center' });
-    row?.focus({ preventScroll: true });
+    // Something focused since then (⌘P right after a click) keeps the focus.
+    const focused = document.activeElement;
+    if (focused === focusedBefore || focused === document.body) row?.focus({ preventScroll: true });
   });
 }

@@ -46,7 +46,8 @@ test('calendar page: Calendar in the menu fills the window with the week, see ev
     expect(google.created[0]).toMatchObject({ summary: 'Plan the week' });
 
     // Drag from 16:00 down to 17:20: the form gets 16:00–17:30 (each end covers its quarter hour).
-    const column = calendar.locator('.week-column').nth(1);
+    // On a day without events: the fake ones move with the clock, and a drag can't start on one.
+    const column = calendar.locator('.week-column:not(:has(.week-event))').first();
     await column.scrollIntoViewIfNeeded();
     const scroller = calendar.locator('.week-scroll');
     await scroller.evaluate((element) => (element.scrollTop = 14 * 48));
