@@ -31,7 +31,7 @@ describe('locatePath', () => {
   const block = join(folder, '👤 CLIENTS', 'outputs', 'block.html');
 
   it('finds a file by path from the folder, absolute path, or bare name', async () => {
-    const file = { path: block, isDirectory: false };
+    const file = { path: block, isDirectory: false, isOutside: false };
     expect(await locatePath(folder, '👤 CLIENTS/outputs/block.html')).toEqual(file);
     expect(await locatePath(folder, block)).toEqual(file);
     expect(await locatePath(folder, 'block.html')).toEqual(file);
@@ -39,13 +39,21 @@ describe('locatePath', () => {
   });
 
   it('finds folders, by path or by their last part', async () => {
-    const outputs = { path: join(folder, '👤 CLIENTS', 'outputs'), isDirectory: true };
+    const outputs = { path: join(folder, '👤 CLIENTS', 'outputs'), isDirectory: true, isOutside: false };
     expect(await locatePath(folder, '👤 CLIENTS/outputs/')).toEqual(outputs);
     expect(await locatePath(folder, 'outputs/')).toEqual(outputs);
   });
 
-  it('never leaves the folder or looks in hidden folders', async () => {
-    expect(await locatePath(folder, '/etc/hosts.txt')).toBeNull();
+  it('finds a file or folder outside by its full path, and says it is outside', async () => {
+    const outside = mkdtempSync(join(tmpdir(), 'vision-outside-'));
+    const pdf = join(outside, 'scan.pdf');
+    writeFileSync(pdf, 'x');
+    expect(await locatePath(folder, pdf)).toEqual({ path: pdf, isDirectory: false, isOutside: true });
+    expect(await locatePath(folder, `${outside}/`)).toEqual({ path: outside, isDirectory: true, isOutside: true });
+    expect(await locatePath(folder, join(outside, 'gone.pdf'))).toBeNull();
+  });
+
+  it('never leaves the folder for a name or relative path, or looks in hidden folders', async () => {
     expect(await locatePath(folder, '../outside.md')).toBeNull();
     expect(await locatePath(folder, 'secret.md')).toBeNull();
     expect(await locatePath(folder, 'missing.html')).toBeNull();

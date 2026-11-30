@@ -33,6 +33,8 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 export interface LocatedPath {
   path: string;
   isDirectory: boolean;
+  /** Not in the open folder: VISION can't open it, only show it in Finder. */
+  isOutside: boolean;
 }
 
 export interface DirEntry {
@@ -108,11 +110,11 @@ export interface VisionApi {
     findFiles(root: string, extension: string): Promise<Result<string[]>>;
     /** Starts a real macOS drag of these files or folders (to Finder, Google Drive, any app). */
     startDrag(paths: string[]): void;
-    /** Opens Finder with this file or folder selected. */
+    /** Opens Finder with this file or folder selected, in the open folder or anywhere else. */
     revealInFinder(path: string): void;
     /** Files and folders in the open folder whose path contains every word of `query`, best first (at most 100). */
     search(query: string): Promise<Result<SearchHit[]>>;
-    /** The file or folder a name or path Claude mentioned points at, inside the open folder, or null. */
+    /** The file or folder a name or path Claude mentioned points at, or null. Only a full path reaches outside the open folder. */
     locate(mention: string): Promise<LocatedPath | null>;
     readFile(path: string): Promise<ReadFileResult>;
     writeFile(path: string, content: string): Promise<Result<void>>;

@@ -73,15 +73,15 @@ export async function searchFolder(folder: string, query: unknown): Promise<Resu
   return { ok: true, value: rankHits(hits, words) };
 }
 
-async function kindOf(path: string): Promise<LocatedPath | null> {
+async function kindOf(path: string, isOutside = false): Promise<LocatedPath | null> {
   return stat(path).then(
-    (info) => (info.isFile() || info.isDirectory() ? { path, isDirectory: info.isDirectory() } : null),
+    (info) => (info.isFile() || info.isDirectory() ? { path, isDirectory: info.isDirectory(), isOutside } : null),
     () => null,
   );
 }
 
 /**
- * The file or folder a chat mention points at, inside `folder`: an absolute or `~/` path, a path from the folder,
+ * The file or folder a chat mention points at: an absolute or `~/` path (anywhere), a path from `folder`,
  * or (Claude often writes just the name) the shallowest entry whose path ends with the mention.
  */
 export async function locatePath(folder: string, text: unknown): Promise<LocatedPath | null> {
@@ -89,7 +89,7 @@ export async function locatePath(folder: string, text: unknown): Promise<Located
   if (!mention) return null;
   const trimmed = mention.length > 1 ? mention.replace(/\/+$/, '') : mention;
   const expanded = trimmed.startsWith('~/') ? join(homedir(), trimmed.slice(2)) : trimmed;
-  if (isAbsolute(expanded)) return isInsideFolder(folder, expanded) ? kindOf(expanded) : null;
+  if (isAbsolute(expanded)) return kindOf(expanded, !isInsideFolder(folder, expanded));
   const fromFolder = join(folder, expanded);
   if (isInsideFolder(folder, fromFolder)) {
     const direct = await kindOf(fromFolder);
