@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path';
 import { app, ipcMain, nativeImage, shell } from 'electron';
 import { IPC } from '../../shared/ipc';
 import { isInsideFolder } from '../paths';
@@ -14,7 +15,7 @@ function pathsInFolder(event: Electron.IpcMainEvent, value: unknown): string[] |
   return value.every((path) => typeof path === 'string' && isInsideFolder(folder, path)) ? (value as string[]) : null;
 }
 
-/** Dragging files out to other apps, and Reveal in Finder. Only paths inside the window's open folder. */
+/** Dragging files out to other apps, only from the window's open folder, and Reveal in Finder, which takes any path: it only selects the file, never reads or runs it. */
 export function registerFinderHandlers(): void {
   ipcMain.on(IPC.startDrag, async (event, value: unknown) => {
     const paths = pathsInFolder(event, value);
@@ -23,7 +24,6 @@ export function registerFinderHandlers(): void {
     if (!event.sender.isDestroyed()) event.sender.startDrag({ file: paths[0] as string, files: paths, icon });
   });
   ipcMain.on(IPC.revealInFinder, (event, value: unknown) => {
-    const paths = pathsInFolder(event, [value]);
-    if (paths) shell.showItemInFolder(paths[0] as string);
+    if (windowContextFor(event.sender) && typeof value === 'string' && isAbsolute(value)) shell.showItemInFolder(value);
   });
 }

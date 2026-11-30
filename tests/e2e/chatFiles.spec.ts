@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, makeFixture } from './helpers';
 
@@ -33,7 +34,7 @@ test('a refused tool says why on its row; files, images and folders named in the
     await reply.getByRole('button', { name: 'hello.md' }).click();
     await expect(page.locator('.markdown-document h1')).toHaveText('Hello', { timeout: 15_000 });
     await reply.getByRole('button', { name: 'gone.html' }).click();
-    await expect(reply.locator('code[data-missing]')).toHaveAttribute('title', 'Not found in this folder');
+    await expect(reply.locator('code[data-missing]')).toHaveAttribute('title', 'Not found');
     await page.screenshot({ animations: 'disabled', path: 'test-results/chat-file-mentions.png' });
 
     // An image opens as a picture, not "can't be shown as text".
@@ -62,6 +63,48 @@ test('a refused tool says why on its row; files, images and folders named in the
     await page.locator('.tool-row').getByRole('button', { name: 'idea.txt' }).dblclick();
     await expect(page.getByRole('menuitem', { name: 'Reveal in Finder' })).toBeVisible();
     await page.keyboard.press('Escape');
+  } finally {
+    await app.close();
+  }
+});
+
+test('a file outside the open folder shows in Finder instead of being crossed out', async () => {
+  const { userData } = makeFixture();
+  const scan = join(mkdtempSync(join(tmpdir(), 'vision-outside-')), 'scan.pdf');
+  writeFileSync(scan, 'x');
+  const { app, page } = await launch(userData, undefined, { VISION_TEST_OUTSIDE_FILE: scan });
+  try {
+    // Record instead of opening Finder: nothing may pop up on Dan's screen.
+    await app.evaluate(({ shell }) => {
+      const record = globalThis as unknown as { revealed: string[] };
+      record.revealed = [];
+      shell.showItemInFolder = (path: string) => void record.revealed.push(path);
+    });
+    const revealed = () => app.evaluate(() => (globalThis as unknown as { revealed: string[] }).revealed);
+
+    const box = page.getByRole('textbox', { name: 'Message Claude' }).first();
+    await expect(box).toBeEnabled({ timeout: 15_000 });
+    await box.fill('try the blocked thing');
+    await box.press('Enter');
+    const reply = page.locator('.assistant-text').last();
+    const mention = reply.getByRole('button', { name: scan });
+    await expect(mention).toBeVisible({ timeout: 15_000 });
+    const tabs = await page.locator('.dv-tab').count();
+
+    await mention.click();
+    await expect.poll(revealed).toEqual([scan]);
+    await expect(reply.locator('code[data-missing]')).toHaveCount(0);
+
+    await reply.getByRole('link', { name: 'the scan' }).click();
+    await expect.poll(revealed).toEqual([scan, scan]);
+    expect(await page.locator('.dv-tab').count()).toBe(tabs);
+
+    // VISION's own tabs and files panel only reach the open folder, so the menu leaves those two out.
+    await mention.dblclick();
+    await expect(page.getByRole('menuitem')).toHaveText(['Reveal in Finder', 'Copy Path']);
+    await page.screenshot({ animations: 'disabled', path: 'test-results/chat-outside-file.png' });
+    await page.getByRole('menuitem', { name: 'Reveal in Finder' }).click();
+    await expect.poll(revealed).toEqual([scan, scan, scan]);
   } finally {
     await app.close();
   }

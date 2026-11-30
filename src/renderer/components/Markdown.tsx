@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify';
 import { convertEmbeds, imageUrl, resolveLocalPath } from '../../shared/markdownImages';
 import { fileMention } from '../../shared/fileMentions';
 import { openFile } from '../core/dockActions';
+import { useWorkspace } from '../core/workspaceStore';
 import { revealInFiles } from '../core/reveal';
 import { COPY_FEEDBACK_MS } from './CopyButton';
 import { afterSingleClick, cancelSingleClick, FileLinkMenu, type FileLinkTarget } from './FileLinkMenu';
@@ -82,20 +83,21 @@ function markFileMentions(root: HTMLElement): void {
   });
 }
 
-/** Finds the mentioned file or folder; marks the mention when it isn't in the folder. */
+/** Finds the mentioned file or folder; marks the mention when it doesn't exist. */
 async function locateMention(code: HTMLElement) {
   const found = await window.vision.fs.locate(code.textContent ?? '');
   if (!found) {
     code.dataset['missing'] = 'true';
-    code.setAttribute('title', 'Not found in this folder');
+    code.setAttribute('title', 'Not found');
   }
   return found;
 }
 
-/** Opens the mentioned file in a tab, or shows the folder in the files panel. */
+/** Opens the mentioned file in a tab, or shows the folder in the files panel. Anything outside the open folder shows in Finder. */
 async function openMention(code: HTMLElement): Promise<void> {
   const found = await locateMention(code);
-  if (found?.isDirectory) revealInFiles(found.path);
+  if (found?.isOutside) window.vision.fs.revealInFinder(found.path);
+  else if (found?.isDirectory) revealInFiles(found.path);
   else if (found) openFile(found.path);
 }
 
@@ -106,6 +108,7 @@ async function openMention(code: HTMLElement): Promise<void> {
  */
 export function Markdown({ text, className = '', baseDir }: { text: string; className?: string; baseDir?: string }) {
   const html = useMemo(() => toHtml(text, baseDir), [text, baseDir]);
+  const folder = useWorkspace((state) => state.folder);
   const ref = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<FileLinkTarget | null>(null);
   useEffect(() => {
@@ -123,7 +126,8 @@ export function Markdown({ text, className = '', baseDir }: { text: string; clas
     const path = baseDir && href ? resolveLocalPath(baseDir, href) : null;
     if (!path) return;
     event.preventDefault();
-    openFile(path);
+    if (folder && !path.startsWith(`${folder}/`)) window.vision.fs.revealInFinder(path);
+    else openFile(path);
   };
   const openMentionWithKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     const mention = (event.target as Element).closest<HTMLElement>('code.file-mention');

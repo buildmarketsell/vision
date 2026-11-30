@@ -67,7 +67,7 @@ function ToolLabel({ tool }: { tool: ToolCall }) {
     cancelSingleClick();
     // A double-click would otherwise also select the word under it.
     window.getSelection()?.removeAllRanges();
-    setMenu({ path, isDirectory: false, x: event.clientX, y: event.clientY });
+    setMenu({ path, isDirectory: false, isOutside: false, x: event.clientX, y: event.clientY });
   };
   return (
     <>
