@@ -41,6 +41,8 @@ body {
   background: var(--color-card);
   -webkit-font-smoothing: antialiased;
   font-optical-sizing: auto;
+  /* Inherited everywhere: a long link or path breaks instead of leaving its box. */
+  overflow-wrap: break-word;
   user-select: none;
 }
 
