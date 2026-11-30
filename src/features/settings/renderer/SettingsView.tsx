@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Check } from 'lucide-react';
 import { useAppTheme } from '../../../renderer/core/appTheme';
 import { CHAT_BACKDROPS, useChatBackdrop } from '../../../renderer/core/chatBackdrop';
+import { LIGHT_MATRIX_PALETTES, useMatrixLight } from '../../../renderer/core/matrixPalettes';
 import { followFocus, useFocusStore } from '../../../renderer/core/focus';
 import { useTerminalTheme, type TerminalAppearance } from '../../../renderer/core/terminalTheme';
 import { THEMES, type VisionTheme } from '../../../renderer/themes';
@@ -58,6 +59,30 @@ function FocusSettings() {
   );
 }
 
+/** The digital rain's colors in light themes: each tile is a small piece of that rain. */
+function MatrixPalettePicker() {
+  const { lightId, setLight } = useMatrixLight();
+  return (
+    <div className="color-row matrix-colors">
+      <span className="color-row-label">Matrix colors in light mode</span>
+      <div role="radiogroup" aria-label="Matrix colors in light mode" className="matrix-tiles">
+        {LIGHT_MATRIX_PALETTES.map(({ id, name, background, trail, head }) => (
+          <button key={id} role="radio" aria-checked={id === lightId} className="matrix-tile" onClick={() => setLight(id)}>
+            <span className="matrix-tile-rain" style={{ background, color: trail }} aria-hidden>
+              <span>モ7ネ</span>
+              <span>
+                ケ<b style={{ color: head }}>ス</b>
+              </span>
+              <span>ヌ2ミ</span>
+            </span>
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The animation beside the Claude chat when the window is wider than the chat. */
 function ChatSettings() {
   const { backdrop, setBackdrop } = useChatBackdrop();
@@ -78,6 +103,7 @@ function ChatSettings() {
 /** Settings in the sidebar. New settings and app features get their own section here. */
 export function SettingsView() {
   const { appearance, setAppearance } = useTerminalTheme();
+  const showMatrix = useChatBackdrop((state) => state.backdrop === 'matrix');
   return (
     <div className="flex flex-col">
       <div className="section-label">Theme</div>
@@ -86,6 +112,7 @@ export function SettingsView() {
       <ColorSettings />
       <div className="section-label">Chat</div>
       <ChatSettings />
+      {showMatrix && <MatrixPalettePicker />}
       <div className="section-label">Terminal</div>
       <div className="flex items-center gap-2 px-3 py-1">
         <span className="flex-1">Appearance</span>

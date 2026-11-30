@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { useAppTheme } from '../../../../renderer/core/appTheme';
 import { useChatBackdrop, type ChatBackdrop as Backdrop } from '../../../../renderer/core/chatBackdrop';
+import { matrixPalette, useMatrixLight, type MatrixPalette } from '../../../../renderer/core/matrixPalettes';
 import { dotGlow, gridSquare, sideBands } from './backdropMath';
 import { createDitherPainter } from './ditherPainter';
 import { createMatrixPainter } from './matrixPainter';
@@ -90,9 +92,9 @@ function drawGrid(ctx: CanvasRenderingContext2D, bands: [number, number][], widt
   ctx.globalAlpha = 1;
 }
 
-function createPainter(canvas: HTMLCanvasElement, backdrop: Exclude<Backdrop, 'off'>): Painter | null {
+function createPainter(canvas: HTMLCanvasElement, backdrop: Exclude<Backdrop, 'off'>, palette: MatrixPalette): Painter | null {
   if (backdrop === 'dither') return createDitherPainter(canvas) ?? create2dPainter(canvas, 'dots');
-  if (backdrop === 'matrix') return createMatrixPainter(canvas);
+  if (backdrop === 'matrix') return createMatrixPainter(canvas, palette);
   return create2dPainter(canvas, backdrop);
 }
 
@@ -102,12 +104,15 @@ function createPainter(canvas: HTMLCanvasElement, backdrop: Exclude<Backdrop, 'o
  */
 export function ChatBackdrop() {
   const backdrop = useChatBackdrop((state) => state.backdrop);
+  const scheme = useAppTheme((state) => state.active.scheme);
+  const lightId = useMatrixLight((state) => state.lightId);
+  const palette = matrixPalette(scheme, lightId);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || backdrop === 'off') return;
-    const painter = createPainter(canvas, backdrop);
+    const painter = createPainter(canvas, backdrop, palette);
     if (!painter) return;
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -152,7 +157,7 @@ export function ChatBackdrop() {
       document.removeEventListener('visibilitychange', resume);
       painter.dispose();
     };
-  }, [backdrop]);
+  }, [backdrop, palette]);
 
   if (backdrop === 'off') return null;
   // A new canvas per effect: a canvas that gave out a WebGL context can't give a 2D one.
