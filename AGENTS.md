@@ -9,7 +9,7 @@
 Use the app with `npm run control -- walk` (how: top of `scripts/control.mjs`), never Dan's own window. Friction → fix it or `docs/friction.md`. Old code that must stay → `docs/cleanup.md`.
 
 ## Feature notes: read only what you are changing
-A change that touches two areas reads both. Something not listed: `grep -ril "<word>" docs/agents`.
+A change that touches two areas reads both. Not listed: `grep -ril "<word>" docs/agents`.
 
 | Changing | Read first |
 | --- | --- |
@@ -36,7 +36,7 @@ VISION is Dan's personal macOS desktop app: a VS Code style workspace with Claud
 - Remote: private GitHub repo `vision` (account `buildmarketsell`).
 - Claude only through the `claude` CLI. No API keys, never touch its credentials.
 
-## Checks (run on their own before Claude can finish)
+## Checks (run on their own before finishing)
 - `npm run check` = lint (Oxlint, `.oxlintrc.json`) + typecheck + unit tests. The Stop hook in `.claude/settings.json` runs it and sends failures back. Before merging, also `VISION_HEADLESS=1 npm run test:e2e`.
 - Oxlint, not ESLint: TypeScript 7 has no JS API, so typescript-eslint cannot run here (checked 2026-11-17).
 - Lint enforces: no `any`, files under 300 lines, no `console.log`, React rules (no ref writes or impure calls during render), and the main/renderer import boundary. A rule is disabled on a line only with `-- reason` saying why the rule is wrong there.
