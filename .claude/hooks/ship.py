@@ -191,13 +191,16 @@ class Ship:
     def merge(self):
         trees = git("worktree", "list", "--porcelain").split("\n\n")
         home = next((t.splitlines()[0][9:] for t in trees if "branch refs/heads/main" in t.splitlines()), None)
-        if not home:
-            raise Stop("6 merge: no folder has main open. Open it in its usual folder, or with git worktree add <folder> main, then run this again.")
+        here = not home
+        if here:
+            home = str(self.root)
         if git("status", "--porcelain", "--untracked-files=no", cwd=home):
             raise Stop(f"6 merge: {home} has uncommitted work, maybe another session's. Do not touch it: wait, or ask Dan.")
         message = f"Merge {self.branch}\n\n{self.note}\n"
         if self.risk == "high":
             message += f"Dan's OK: {self.state['words']}\n"
+        if here:
+            git("checkout", "-q", "main")
         pass_file = self.common / "ship-ok"
         pass_file.write_text(self.head)
         try:
@@ -206,6 +209,8 @@ class Ship:
             pass_file.unlink()
         if merged.returncode:
             subprocess.run(["git", "merge", "--abort"], cwd=home, capture_output=True)
+            if here:
+                git("checkout", "-q", self.branch)
             raise Stop(f"6 merge: refused, main is unchanged.\n{merged.stdout}{merged.stderr}")
         commit = git("rev-parse", "--short", "main")
         for file in (self.note_file, self.answers_file, self.state_file):
