@@ -5,7 +5,6 @@ import type { TodoItem, TodoStatus } from '../../../shared/todos';
 export type TodoLayout = 'list' | 'board';
 const LAYOUT_KEY = 'vision.todoLayout';
 export const TODO_TAB = 'todo';
-export const TODO_PANEL_ID = 'todo:page';
 
 function readLayout(): TodoLayout {
   try {

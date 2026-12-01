@@ -9,3 +9,5 @@ test-results/
 playwright-report/
 # Copied from node_modules by scripts/postinstall.mjs
 src/renderer/public/excalidraw/
+# Pictures from the control tool (test-results/ is wiped by every e2e run)
+control-shots/

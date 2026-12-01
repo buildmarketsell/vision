@@ -25,6 +25,8 @@ elif [ -f pyproject.toml ]; then
 else
   exit 0
 fi
+# Block list, control tool, logs and git hook (check-kit/README.md).
+[ -f .claude/hooks/project_check.py ] && cmd="python3 .claude/hooks/project_check.py && $cmd"
 
 output=$(env -u ELECTRON_RUN_AS_NODE bash -c "$cmd" 2>&1)
 if [ $? -eq 0 ]; then

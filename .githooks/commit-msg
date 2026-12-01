@@ -1,0 +1,19 @@
+#!/bin/bash
+# Git hook: a merge into main must carry a change note. Installed with: git config core.hooksPath .githooks
+# Why: Dan does not read code, so the merge says what it was for, how hard it is to undo, and what is left to delete.
+[ -f "$(git rev-parse --git-path MERGE_HEAD)" ] || exit 0
+[ "$(git symbolic-ref --short HEAD 2>/dev/null)" = main ] || exit 0
+missing=""
+for line in "Why: .*[^ ]" "Door: *\(one\|two\)-way" "Cleanup: .*[^ ]" "Checked: .*[^ ]"; do
+  grep -q "^$line" "$1" || missing="$missing ${line%%:*}:"
+done
+[ -z "$missing" ] && exit 0
+cat >&2 <<EOF
+Merge into main refused. Missing or incomplete:$missing
+Write the note in the merge message (git commit -F <file> finishes this merge):
+Why: what Dan can do now, and why
+Door: two-way (easy to undo) | one-way (stored data, deletions, money, anything public; run /code-review first)
+Cleanup: none | what the old way leaves to delete (and add it to docs/cleanup.md)
+Checked: what was run and seen
+EOF
+exit 1
