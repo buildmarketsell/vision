@@ -1,17 +1,20 @@
 #!/bin/bash
 # Claude Code "Stop" hook: runs the project's checks before Claude may say it is done.
-# Fails → exit 2, and the errors go back to Claude to fix. Skips when nothing changed since the last pass.
-# Install: see README.md in this folder.
+# Fails → exit 2, and the errors go back to Claude to fix. Still failing on the next stop → lets it stop,
+# so it cannot loop forever, but warns Dan. Skips when nothing changed since the last pass.
+# Install: see README.md in this folder. Tests: test_check.sh.
 
 input=$(cat)
-# Second stop in a row (Claude already tried to fix): let it stop and report, no endless loop.
-echo "$input" | grep -q '"stop_hook_active": *true' && exit 0
+second_stop=no
+echo "$input" | grep -q '"stop_hook_active": *true' && second_stop=yes
 
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
 state_file="$(git rev-parse --git-dir)/claude-check-ok"
-state=$( { git rev-parse HEAD 2>/dev/null; git status --porcelain; git diff; } | shasum | cut -d' ' -f1)
+state=$( { git rev-parse HEAD 2>/dev/null; git status --porcelain; git diff HEAD 2>/dev/null
+  # git diff leaves out new files: add their contents, or a later edit to one would go unseen.
+  git ls-files -z --others --exclude-standard | xargs -0 shasum 2>/dev/null; } | shasum | cut -d' ' -f1)
 [ -f "$state_file" ] && [ "$(cat "$state_file")" = "$state" ] && exit 0
 
 if [ -f package.json ] && grep -q '"check":' package.json; then
@@ -26,6 +29,12 @@ fi
 output=$(env -u ELECTRON_RUN_AS_NODE bash -c "$cmd" 2>&1)
 if [ $? -eq 0 ]; then
   echo "$state" > "$state_file"
+  exit 0
+fi
+
+if [ "$second_stop" = yes ]; then
+  # Fixed text on purpose: check output could break the JSON.
+  echo '{"systemMessage": "WARNING: the automatic checks are still failing after a fix attempt. This work is not done: do not merge it or rely on it yet."}'
   exit 0
 fi
 
