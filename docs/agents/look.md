@@ -1,5 +1,11 @@
 # VISION notes: look
 
+- **Role:** how everything looks
+- **Get there:** any screen, in every theme
+- **Verify:** `npm run control -- walk`, with `--theme`
+- **Affects:** every screen
+- **Keep in mind:** everything below
+
 ## Look (Dan, 2026-11-19: "look at how beautiful notion is... i want our app to be that beautiful")
 - Notion is the reference for every screen: flat gray sidebar, plain icons, soft gray hover and selection, colored tags (`--color-tag-*`), big bold page titles. Compare with a Notion screenshot before calling a screen done.
 - Claude header shows no "Ready": the pill appears only for Working, Needs you, Starting, Stopped (Dan: "that ready has absolutely no point").

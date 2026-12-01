@@ -1,5 +1,11 @@
 # VISION notes: notion
 
+- **Role:** write pages and databases
+- **Get there:** menu, Database
+- **Verify:** `npm run control -- look Database`; `notion.spec.ts`, `databases.spec.ts`
+- **Affects:** look (shared page frame), shell (tabs, search)
+- **Keep in mind:** everything below
+
 ## Notion view (`src/features/notion/`)
 - The table icon in the sidebar's icon row turns the whole window into Notion (Dan, 2026-11-19: "when i click on the button i want a notion view to open… everything changes. but the buttons up there dont"). A sidebar view with `main` replaces the panes (`Workspace.tsx`); the panes stay mounted underneath so Claude chats keep running, and any new tab (⌘T) switches back to them (`showPanes` in `Dock.tsx`). `ownBottomBar` hides the Claude button row. The active view lives in `core/activeView.ts`.
 - VISION's own pages, not Dan's real Notion (Dan chose this, 2026-11-19). Saved app-wide in `userData/pages.json` and `databases.json`. Both sync through `createSyncedList` (`renderer/syncedList.ts`): edits show at once, page edits save 300 ms after typing stops (flushed on quit), broadcasts are skipped while saves are on their way.

@@ -1,5 +1,11 @@
 # VISION notes: shell
 
+- **Role:** move around VISION
+- **Get there:** always on screen
+- **Verify:** `npm run control -- walk`; `sidebar.spec.ts`, `palette.spec.ts`, `dashboard.spec.ts`, `emptyDock.spec.ts`, `pageFrame.spec.ts`
+- **Affects:** every feature (menu, tabs, search, dashboard)
+- **Keep in mind:** everything below
+
 ## Menu (left) and sidebar (right) (Dan, 2026-11-19)
 - Left: the feature menu (`FeatureMenu.tsx`), Notion-style rows in registry order: Workspace, Dashboard, To-do, Boards, Database, Calendar, Content, Agents, Inbox, and Settings pinned at the bottom (`pinBottom`). New features show up here; Dan has many planned. Its button sits right of the traffic lights (76px) and never moves; ⌘\\ does the same. Saved per folder as `menuCollapsed`.
 - Right: the sidebar (`Sidebar.tsx`) shows the picked feature's panel (files for Workspace), folder name on top, Claude button at the bottom, resized from its left edge. Button top right; ⌘⇧\\ and View menu. Saved per folder as `sidebarCollapsed`, width as `sidebarWidth`.

@@ -25,15 +25,16 @@ A change that touches two areas reads both. Not listed: `grep -ril "<word>" docs
 | Anything visual: look, themes, colors, motion, scrollbars, app icon | `docs/agents/look.md` |
 
 - **Decided, don't undo:** a note with Dan's name and a date is a decision. Keep it, even if it looks odd or redundant; if a request clashes with it, say so and ask. When Dan changes his mind, replace the note, don't add a second one.
+- Each feature note opens with Role, Get there, Verify, Affects, Keep in mind (`docs/agents/_template.md`). Read the notes named under Affects too, and remove what stopped being true.
 - A new note goes in its feature's file, never here. Here: only what applies to every change. A file over about 12 KB (except a single-topic one): split it and add a row. One more feature: one more row.
 
 ## Project
 VISION is Dan's personal macOS desktop app: a VS Code style workspace with Claude Code built in. Personal use only, never distributed. Stack, layout and build order are in `IMPLEMENTATION_PLAN.md`.
 
 ## Conventions
-- Branches: `feature/...`, `fix/...`, `experiment/...`. Never work on `main`; merge locally when a version is done.
-- Commits: `type: short description`, then `git push origin <branch>`.
-- Remote: private GitHub repo `vision` (account `buildmarketsell`).
+- Branches: `feature/...`, `fix/...`, `experiment/...`. Never work on `main`; reach `main` only with `python3 .claude/hooks/ship.py` (do what it prints, run it again until SHIPPED).
+- Commits: `type: short description`. Never push by hand: `ship.py` backs up, and only if GitHub confirms the repo is private.
+- Remote: GitHub repo `vision` (account `buildmarketsell`), found PUBLIC on 2026-12-02.
 - Claude only through the `claude` CLI. No API keys, never touch its credentials.
 
 ## Checks (run on their own before finishing)

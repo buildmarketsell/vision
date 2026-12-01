@@ -1,5 +1,11 @@
 # VISION notes: todo-content
 
+- **Role:** keep to-dos and content ideas
+- **Get there:** menu, To-do or Content
+- **Verify:** `npm run control -- look To-do` and `look Content`; `todo-calendar.spec.ts`, `content.spec.ts`
+- **Affects:** calendar and focus (both read and change to-dos, `src/main/todoList.ts`), dashboard
+- **Keep in mind:** everything below
+
 ## To-do (`src/features/todo/`)
 - Saved on this Mac in `userData/todos.json` (Dan chose this over syncing Notion Tasks, 2026-11-19), app-wide, through `src/main/jsonListStore.ts` (shared with the Inbox). Statuses To do / In progress / Done (`src/shared/todos.ts`).
 - Looks like Notion's Tasks board (Dan, 2026-11-23: "replicate as closely as possible"): status pills with a dot (`--color-status-*`), counts and + / New in the column's status color, white cards with a hairline border, Notion's view tabs, and the blue New (`--color-notion-blue`) at the right end of the board's last column (`.todo-board-frame` is as wide as the columns). New, a column's + and a column's New all open a typing card in that column (`useTodoAdding`).

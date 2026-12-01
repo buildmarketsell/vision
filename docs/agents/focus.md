@@ -1,5 +1,11 @@
 # VISION notes: focus
 
+- **Role:** work in timed focus and hear about meetings
+- **Get there:** ⌘K "Start focus", the Focus card on the dashboard, the menu bar item, the island
+- **Verify:** `focus.spec.ts`; the island also on the real screen
+- **Affects:** to-do (status and plans), calendar (through `src/main/calendarBridge.ts`)
+- **Keep in mind:** everything below
+
 ## Focus, heads-up and the island (`src/features/focus/`, Dan 2026-11-23, after Black Hole, getblackhole.app, MIT)
 - Spec: `docs/specs/2026-11-23-focus.md`; words in `GLOSSARY.md` (focus, countdown, stopwatch, check-in, island, glance, meeting, heads-up, rollover).
 - Pure and unit tested: the focus clock (`src/shared/focus.ts`, time from timestamps, never counted by ticks), meetings and join links (`meetings.ts`), the glance that the menu bar and island both draw from (`glance.ts`), the menu bar's text and menu (`focus/main/trayMenu.ts`), notch detection (`focus/main/islandPlacement.ts`).
