@@ -1,5 +1,11 @@
 # VISION notes: files
 
+- **Role:** browse, preview and edit the workspace
+- **Get there:** the files panel, or ⌘P
+- **Verify:** `explorerFinder.spec.ts`, `fileSearch.spec.ts`, `htmlPreview.spec.ts`, `workspace.spec.ts`
+- **Affects:** chat (file links), boards, notion (files on disk), shell (search)
+- **Keep in mind:** everything below
+
 ## Images in Markdown
 - Pasted or dropped images are saved in `images/` next to the note (`src/shared/markdownImages.ts`, main side `saveImageNextTo`). Chosen 2026-11-17 so pictures sit with the note they belong to; it matches the BUSINESS OS rule (`assets/` = templates, `outputs/images/` = generated).
 - Local images reach the page only through `vision-file://local/<path>` (`src/main/workspace/imageProtocol.ts`): image extensions only, inside an open folder only. The CSP `img-src` and DOMPurify's `ALLOWED_URI_REGEXP` in `Markdown.tsx` both list the scheme; keep the three in sync.

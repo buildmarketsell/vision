@@ -1,19 +1,24 @@
 #!/bin/bash
-# Git hook: a merge into main must carry a change note. Installed with: git config core.hooksPath .githooks
-# Why: Dan does not read code, so the merge says what it was for, how hard it is to undo, and what is left to delete.
-[ -f "$(git rev-parse --git-path MERGE_HEAD)" ] || exit 0
+# Git hook: only ship.py may merge into main, and the merge carries a change note. Installed with: git config core.hooksPath .githooks
+# Why: Dan does not read code, so the checks and the review are the only thing between a mistake and his app.
 [ "$(git symbolic-ref --short HEAD 2>/dev/null)" = main ] || exit 0
+git rev-parse -q --verify HEAD >/dev/null || exit 0
+merge=$(git rev-parse --git-path MERGE_HEAD)
+if [ ! -f "$merge" ]; then
+  # A revert is the undo button: always allowed.
+  { [ -f "$(git rev-parse --git-path REVERT_HEAD)" ] || grep -q '^This reverts commit [0-9a-f]\{40\}' "$1"; } && exit 0
+  echo "Commit on main refused. Work on a branch, then run: python3 .claude/hooks/ship.py" >&2
+  exit 1
+fi
+pass="$(git rev-parse --git-common-dir)/ship-ok"
+if [ ! -f "$pass" ] || [ "$(cat "$pass")" != "$(cat "$merge")" ]; then
+  echo "Merge into main refused. Abort it (git merge --abort), go to the branch and run: python3 .claude/hooks/ship.py" >&2
+  exit 1
+fi
 missing=""
-for line in "Why: .*[^ ]" "Door: *\(one\|two\)-way" "Cleanup: .*[^ ]" "Checked: .*[^ ]"; do
+for line in "Why: .*[^ ]" "Risk: *\(low\|medium\|high\)" "Blocks: .*[^ ]" "Door: *\(one\|two\)-way" "Cleanup: .*[^ ]" "Checked: .*[^ ]"; do
   grep -q "^$line" "$1" || missing="$missing ${line%%:*}:"
 done
 [ -z "$missing" ] && exit 0
-cat >&2 <<EOF
-Merge into main refused. Missing or incomplete:$missing
-Write the note in the merge message (git commit -F <file> finishes this merge):
-Why: what Dan can do now, and why
-Door: two-way (easy to undo) | one-way (stored data, deletions, money, anything public; run /code-review first)
-Cleanup: none | what the old way leaves to delete (and add it to docs/cleanup.md)
-Checked: what was run and seen
-EOF
+echo "Merge into main refused. The change note is missing:$missing" >&2
 exit 1

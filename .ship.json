@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "python3 .claude/hooks/project_check.py",
+    "python3 .claude/hooks/slop.py",
+    "npm run check --silent",
+    "VISION_HEADLESS=1 npm run test:e2e --silent"
+  ],
+  "high": ["src/main/documentStore.ts", "src/main/jsonListStore.ts", "src/main/stateStore.ts", "src/main/secrets.ts", "src/main/paths.ts", "src/main/workspace/fileSystem.ts", "src/preload/*"],
+  "push": true
+}

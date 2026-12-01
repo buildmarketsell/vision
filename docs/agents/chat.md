@@ -1,5 +1,11 @@
 # VISION notes: chat
 
+- **Role:** talk to Claude and manage past chats
+- **Get there:** the Claude panel or a chat tab
+- **Verify:** `chatFiles.spec.ts`, `longText.spec.ts` (the fake Claude in `tests/e2e/fixtures/`)
+- **Affects:** agents, files (file links), shell (tabs)
+- **Keep in mind:** everything below
+
 ## Claude chat (stream-json)
 - Copying text from the chat puts plain text only on the clipboard (`copyAsPlainText` in `ChatView.tsx`), so a Google Doc pastes it in its own font and sizes (Dan, 2026-11-19). Runs of empty lines become exactly one (`textForDocument` in `chat/copyText.ts`, unit tested): Dan wants one empty line between paragraphs in the doc, not two. The chat keeps its own look. Guarded by the first test in `workspace.spec.ts`.
 - Messages sent while Claude works go to Claude at once, like Claude Code in VS Code (Dan, 2026-11-20; replaced the "sends when done" queue). Checked with the real CLI: a user message written to stdin mid-turn is read at the next tool step and answered in the same turn (one `result`); one that arrives too late starts the next turn. The reducer handles both.

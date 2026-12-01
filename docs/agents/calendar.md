@@ -1,5 +1,11 @@
 # VISION notes: calendar
 
+- **Role:** see events and plan the day
+- **Get there:** menu, Calendar
+- **Verify:** `npm run control -- look calendar`; `calendar-page.spec.ts`, `todo-calendar.spec.ts`, `autoSchedule.spec.ts`
+- **Affects:** to-do (plan blocks), focus (through `src/main/calendarBridge.ts`), dashboard
+- **Keep in mind:** everything below
+
 ## Calendar (`src/features/calendar/`)
 - Google Calendar API with Google sign-in (Dan, 2026-11-19: "i want to be able to add events and also connect more calendars"; replaced the read-only iCal link). Dan's own Google Cloud project gives the Client ID/secret (Desktop app type), pasted once in the Calendar view.
 - Sign-in: browser + loopback redirect on 127.0.0.1 with PKCE (`googleAuth.ts`), scopes `calendar.readonly` + `calendar.events`. Any number of accounts; all their calendars appear, each in Google's color, show/hide per calendar (default follows Google's `selected`; missing means hidden).

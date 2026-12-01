@@ -1,5 +1,11 @@
 # VISION notes: agents
 
+- **Role:** run and talk to several Claude agents in one place
+- **Get there:** menu, Agents
+- **Verify:** `npm run control -- look agents`; `agents.spec.ts`
+- **Affects:** chat (they share the Claude process and chat parts)
+- **Keep in mind:** everything below
+
 ## Agents (`src/features/agents/`, Dan 2026-11-23, after Bupsy, bupsy.si)
 - Spec: `docs/specs/2026-11-23-agents.md`; words in `GLOSSARY.md` (agent, job, face, trust level, waiting on you, routine, fresh chat, handoff note). Design copied from Bupsy's SwiftUI app (its `docs/06-design.md`), code written fresh.
 - Main owns every agent's chat (`agentRuns.ts`): one `claude -p` per agent, started by its first message, stopped after 10 idle minutes (`VISION_AGENT_IDLE_MS`), so chats keep running on any page and idle agents cost nothing. Main runs the same pure reducer as the windows (`src/shared/chat/`, moved from the Claude tab) and sends every change as `{ agentId, version, action }`; a window takes a snapshot (`agents.chat`) and applies only later versions (`useAgentChat`).

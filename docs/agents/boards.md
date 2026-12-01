@@ -1,5 +1,11 @@
 # VISION notes: boards
 
+- **Role:** draw and plan on boards
+- **Get there:** menu, Boards
+- **Verify:** `npm run control -- look Boards`; `board*.spec.ts`
+- **Affects:** files (saving, rename, move), look (colors, fonts)
+- **Keep in mind:** everything below
+
 ## Boards (Excalidraw)
 - `src/features/board/`: any `.excalidraw` file opens as a board tab; "New Board" in the Files header creates `Untitled board.excalidraw` at the folder's top level. Chosen 2026-11-17 over tldraw, whose SDK needs a licence key outside development; Excalidraw is MIT.
 - Boards home (Dan, 2026-11-20: "nicely organized like you see them in figma… create folders"): Boards in the menu with no board open shows `BoardsHome.tsx`, after Figma's file browser. Recents = every board by last edit; Folders = real folders on disk that hold boards (at any depth) or are empty, so Claude and Finder see the same thing. Cards (`BoardCard.tsx`) show a picture of the board (`boardThumbnails.ts`: Excalidraw's `exportToBlob`, made one at a time, cached per edit time) or, for a folder, its three latest boards. Right-click or "…": Open, Rename, Duplicate, Move to…, Move to Trash; drag a card onto a folder or the breadcrumb to move it. Folder logic is pure in `boardLibrary.ts` (unit tested); actions in `libraryActions.ts`; main has `fs.move` (never overwrites) and `fs.modifiedTimes`. A board with videos saved next to it refuses to move alone (its links would break). The sidebar panel (`BoardsView.tsx`) is Figma's left column: Recents, All folders, then each folder. Any change made in VISION calls `libraryChanged()` so home and sidebar reload; the file watcher reloads only when a board or folder comes or goes (never on an autosave), and only the newest reload's result is used. A folder that disappears sends the home back to Recents. The board's menu has "All boards" to come back. Test: `boardsHome.spec.ts`.

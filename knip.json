@@ -1,0 +1,15 @@
+{
+  "ignoreExportsUsedInFile": true,
+  "entry": [
+    "scripts/*.mjs",
+    "tests/e2e/**/*.{ts,mjs}"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/*.mjs",
+    "tests/**/*.{ts,mjs}"
+  ],
+  "ignoreDependencies": [
+    "tailwindcss"
+  ]
+}
