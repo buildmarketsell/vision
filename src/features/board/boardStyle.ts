@@ -26,7 +26,6 @@ export const BOARD_COLORS = [
 
 /** See-through, so the theme's dot grid behind the canvas shows (board.css). */
 export const CANVAS_BACKGROUND = 'transparent';
-export const SELECTION_BLUE = '#2f80ed';
 export const NOTE_FILL = '#ffe589';
 export const NOTE_TEXT = '#1d1d1d';
 

@@ -96,10 +96,6 @@ export function closeActivePanel(): void {
   void requestClosePanel(dockApi?.activePanel);
 }
 
-export function closePanelById(id: string): void {
-  void requestClosePanel(dockApi?.getPanel(id));
-}
-
 /** Params of the active tab when it is of the given type. */
 export function activeParams(tabType: string): TabParams | null {
   const panel = dockApi?.activePanel;

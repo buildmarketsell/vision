@@ -4,6 +4,9 @@
 1. `/Users/danromanciuc/Documents/BUSINESS OS/💻 CODING/CLAUDE.md` and what it points to. These rules win over anything else in this repo.
 2. `IMPLEMENTATION_PLAN.md` and `reference/clonk.png`.
 3. `PROGRESS.md` to see where things stand.
+4. `docs/blocks.md`: the building blocks and what must never break. Reuse before building; update it in the same change.
+
+Use the app with `npm run control -- walk` (how: top of `scripts/control.mjs`), never Dan's own window. Friction → fix it or `docs/friction.md`. Old code that must stay → `docs/cleanup.md`.
 
 ## Feature notes: read only what you are changing
 A change that touches two areas reads both. Something not listed: `grep -ril "<word>" docs/agents`.
@@ -78,7 +81,6 @@ Every page that fills the window uses the shared page frame in `styles.css`; nev
 - Restart: quit VISION, `npm run dist` (with `ELECTRON_RUN_AS_NODE` unset), copy it to Applications (`ditto dist/mac-arm64/VISION.app /Applications/VISION.app`), then open `/Applications/VISION.app` with a clean environment (`env -i HOME=… USER=… SHELL=… LANG=… PATH=/usr/bin:/bin:/usr/sbin:/sbin open …`). Launched straight from a Claude Code session, VISION inherits its `CLAUDE_CODE_*` variables and the Claude panes inside it warn "Transcript saving is off".
 
 ## Gotchas
-- `fileSearch.spec.ts` (⌘P focus) fails in the full e2e run but passes alone; it already did before 2026-11-20. Not fixed yet.
 - Automated runs (tests, screenshots) must set `VISION_HEADLESS=1`: windows render but never show and there is no Dock icon, so nothing pops up on Dan's screen. The e2e tests already do.
 - Tabs with `renderer: 'always'` (Claude, editors) draw on dockview's overlay layer, not inside the pane; style `.dv-render-overlay` too (its corners are rounded in styles.css).
 - Tailwind scans `src/features` through `@source` in `styles.css`; keep that line or feature styles vanish.
