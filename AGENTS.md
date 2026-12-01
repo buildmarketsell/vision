@@ -34,7 +34,7 @@ VISION is Dan's personal macOS desktop app: a VS Code style workspace with Claud
 
 ## Conventions
 - Branches: `feature/...`, `fix/...`, `experiment/...`. Never work on `main`; reach `main` only with `python3 .claude/hooks/ship.py` (do what it prints, run it again until SHIPPED).
-- Commits: `type: short description`. Never push by hand: `ship.py` scans and backs up. The repo is public, Dan's choice (2026-12-02): nothing personal in code, notes or tests.
+- Commits: `type: short description`. Never push: the repo is public (Dan's choice, 2026-12-02) and goes up only when he says "push" (`guides/git.md`). Nothing personal in code, notes, tests or commit messages.
 - Remote: GitHub repo `vision` (account `buildmarketsell`), found PUBLIC on 2026-12-02.
 - Claude only through the `claude` CLI. No API keys, never touch its credentials.
 

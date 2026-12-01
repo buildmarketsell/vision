@@ -47,9 +47,9 @@ def problems(data, root):
     if not isinstance(promises, list) or not promises:
         return out + ["'promises' is empty"]
     watch = str(data.get("watch") or "").strip()
-    listed = (root / "docs/watch.md").read_text() if (root / "docs/watch.md").exists() else ""
-    if watch and not re.match(r"none: *\S{3,}", watch) and f"- [ ] {watch}" not in listed:
-        out.append("'watch' must be a line that is in docs/watch.md (without '- [ ] '), or 'none: why'")
+    listed = [l[1:] for l in git("diff", "main...HEAD", "--", "docs/watch.md").splitlines() if l.startswith("+")]
+    if watch and not re.match(r"none: *\S.{2,}", watch) and (not re.match(r"\d{4}-\d{2}-\d{2} · \S", watch) or f"- [ ] {watch}" not in listed):
+        out.append("'watch' must be a whole dated line this branch adds to docs/watch.md (without '- [ ] '), or 'none: why'")
     pictures = [("after", data.get("after"))]
     for number, item in enumerate(promises, 1):
         if not isinstance(item, dict):

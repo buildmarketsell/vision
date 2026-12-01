@@ -2,9 +2,9 @@
 
 Checked on every ship (`live_check.py`). Rules: `guides/live.md` in BUSINESS OS `💻 CODING/`.
 
-Data: to-dos, plan, agents, databases, inbox, focus log and settings in ~/Library/Application Support/VISION. Boards and files live in the folders Dan opens
+Data: to-dos, plan, agents, databases, inbox, focus log and settings in ~/Library/Application Support/VISION. Boards and files are not in it: they live in the folders Dan opens, which have their own backups (BUSINESS OS is in git) or none
 Backup: private GitHub branch app-data, daily (BUSINESS OS `scripts/data-backup/cli.py`). Not the Calendar and social logins: sign in again
-Last drill: automatic
+Last drill: automatic: vision
 Online: no
 Log: ~/Library/Logs/VISION/main.log
 

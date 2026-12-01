@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { crashPlace, createCrashLimit } from '../shared/crashPlace';
 
 /** Writes errors to ~/Library/Logs/VISION/main.log. Never pass file contents or secrets here. */
 export function logError(message: string, error?: unknown): void {
@@ -13,26 +14,23 @@ export function logError(message: string, error?: unknown): void {
     .catch(() => undefined);
 }
 
-/** An error's kind and where it happened. Its message is left out: it can quote what Dan wrote. */
-function crashPlace(error: unknown): string {
-  if (!(error instanceof Error)) return 'unknown kind';
-  const place = error.stack?.split('\n').find((line) => line.startsWith('    at '))?.trim() ?? '';
-  return `${error.name} ${place}`;
-}
-
-/** Records crashes of the background and the windows. Only watches: what happens after a crash stays as it was. */
+/** Records crashes of the background and the windows. Electron only prints a warning for a rejection nobody caught; now it is recorded too. */
 export function logCrashes(): void {
-  process.on('uncaughtExceptionMonitor', (error) => logError(`Background crash ${crashPlace(error)}`));
-  process.on('unhandledRejection', (error) => logError(`Background crash ${crashPlace(error)}`));
+  const allow = createCrashLimit();
+  const write = (line: string): void => {
+    if (allow(line)) logError(line);
+  };
+  process.on('uncaughtExceptionMonitor', (error) => write(`Background crash ${crashPlace(error)}`));
+  process.on('unhandledRejection', (error) => write(`Background crash ${crashPlace(error)}`));
   app.on('render-process-gone', (_event, _contents, { reason }) => {
-    if (reason !== 'clean-exit') logError(`Window process gone: ${reason}`);
+    if (reason !== 'clean-exit') write(`Window process gone: ${reason}`);
   });
   app.on('web-contents-created', (_event, contents) => {
     // Only VISION's own windows: pages shown inside a preview have their own errors.
     if (contents.getType() !== 'window') return;
     contents.on('console-message', ({ level, message, lineNumber, frame }) => {
       const kind = /^Uncaught (?:\(in promise\) )?(\w*Error)\b/.exec(message)?.[1];
-      if (level === 'error' && kind && frame === contents.mainFrame) logError(`Window crash ${kind} at line ${lineNumber}`);
+      if (level === 'error' && kind && frame === contents.mainFrame) write(`Window crash ${kind} at line ${lineNumber}`);
     });
   });
 }

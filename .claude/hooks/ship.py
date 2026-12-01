@@ -77,10 +77,22 @@ class Ship:
         self.note_file, self.answers_file, self.state_file, self.proof_file = (folder / f"{name}{end}" for end in (".note.md", ".answers.md", ".json", ".proof.json"))
         self.state = json.loads(self.state_file.read_text()) if self.state_file.exists() else {}
         self.head = git("rev-parse", "HEAD")
+        self.flags_file = folder / "critical.flags"
 
     def save(self, **values):
         self.state.update(values)
         self.state_file.write_text(json.dumps(self.state, indent=1))
+
+    def flagged(self):
+        """Why a reviewer said only Dan can decide, if one did: for this branch name, or for any commit it holds (so a renamed branch too).
+        Kept apart from the state file, which may be deleted after a disagreement."""
+        for line in self.flags_file.read_text().splitlines() if self.flags_file.exists() else []:
+            branch, commit, why = line.split("\t", 2)
+            ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], capture_output=True).returncode == 0
+            on_main = subprocess.run(["git", "merge-base", "--is-ancestor", commit, "main"], capture_output=True).returncode == 0
+            if not on_main and (branch == self.branch or ancestor):
+                return why
+        return ""
 
     def ready(self):
         if self.branch in ("", "main"):
@@ -118,6 +130,13 @@ class Ship:
         if self.risk in ("low", "medium") and gates:
             raise Stop(where + f"This changes the project's own checks ({', '.join(gates[:5])}): at least 'Risk: high'.")
         ask = [f for f in self.files if matches(f, self.config.get("critical", []))]
+        mine = json.loads((self.root / ".ship.json").read_text()) if (self.root / ".ship.json").exists() else {}
+        # Who receives Dan's data, and when he is asked, is his to change. Adding a check or a risky file is not.
+        if mine.get("push") and not self.config.get("push"):
+            ask.append(".ship.json turns pushing on")
+        if set(mine.get("scan_allow", [])) - set(self.config.get("scan_allow", [])):
+            ask.append(".ship.json lets more past the scan")
+        ask += [f".ship.json drops '{x}' from {key}" for key in ("critical", "high", "checks") for x in set(self.config.get(key, [])) - set(mine.get(key, []))]
         if self.risk != "critical" and (ask or (risky and fields["Door"] == "one-way")):
             raise Stop(where + f"Dan decides this one: {', '.join(ask[:5]) or 'a one-way door in risky files'}. Set 'Risk: critical'.")
         blocks_file = self.root / "docs/blocks.md"
@@ -194,7 +213,8 @@ class Ship:
             found += [dict(f, by=f"{model}, {job}") for f in new]
             if critical:
                 # Stays for the whole branch: a builder can't argue it away or ask again for a milder answer.
-                self.save(critical=critical)
+                with self.flags_file.open("a") as flags:
+                    flags.write(f"{self.branch}\t{self.head}\t{' '.join(critical.split())}\n")
         for number, finding in enumerate(found, 1):
             finding["id"] = f"R{rounds + 1}-{number}"
         self.save(rounds=rounds + 1, findings=found, **({} if found else {"reviewed": self.seen}))
@@ -207,8 +227,8 @@ class Ship:
                 f"{self.answers_file}\n'R1-1: fixed, how' or 'R1-1: not a problem, because ...'. Run this again.\n\n" + "\n".join(lines))
 
     def approval(self, words):
-        if self.state.get("critical") and self.risk != "critical":
-            raise Stop(f"4 review: a reviewer says only Dan can decide this: {self.state['critical']}\nSet 'Risk: critical' in {self.note_file} and run this again.")
+        if self.flagged() and self.risk != "critical":
+            raise Stop(f"4 review: a reviewer says only Dan can decide this: {self.flagged()}\nSet 'Risk: critical' in {self.note_file} and run this again.")
         if self.risk != "critical":
             return
         if words:
@@ -253,22 +273,22 @@ class Ship:
               f"2) Report to Dan in plain words: the outcome, what you checked, what is left. Undo: git revert -m 1 {commit}")
 
     def push(self, home):
-        """A backup goes only to a repo GitHub itself calls private, or one Dan chose to keep public ('public' in .ship.json), and only after a scan."""
+        """A backup goes only to a repo GitHub itself calls private, and only exactly what was scanned. Public: Dan says when (guides/git.md)."""
         try:
             asked = subprocess.run(["gh", "repo", "view", git("remote", "get-url", "origin", cwd=home), "--json", "isPrivate", "--jq", ".isPrivate"],
                                    capture_output=True, text=True, timeout=60)
         except (OSError, subprocess.TimeoutExpired):
             asked = None
-        answer = asked.stdout.strip() if asked and not asked.returncode else ""
-        if answer != "true" and not (answer == "false" and self.config.get("public")):
+        if not asked or asked.returncode or asked.stdout.strip() != "true":
             return "NOT backed up: GitHub does not confirm this repo is private. Tell Dan; never push it by hand."
-        # Everything GitHub does not have yet, not only this branch.
+        # Another session can move main between the scan and the push: both use this commit.
+        commit = git("rev-parse", "main", cwd=home)
         known = git("ls-remote", "--heads", "origin", "main", cwd=home, check=False).split()
-        span = f"{known[0]}..main" if known else "main"
-        scanned = subprocess.run([sys.executable, str(Path(__file__).with_name("scan.py")), span], cwd=home, capture_output=True, text=True)
+        scanned = subprocess.run([sys.executable, str(Path(__file__).with_name("scan.py")), f"{known[0]}..{commit}" if known else commit],
+                                 cwd=home, capture_output=True, text=True)
         if scanned.returncode:
             return f"NOT backed up: keys or personal data in what would be sent, or the scan did not run. Tell Dan; never push it by hand.\n{scanned.stderr}"
-        done = subprocess.run(["git", "push", "-q", "origin", "main"], cwd=home, capture_output=True, text=True)
+        done = subprocess.run(["git", "push", "-q", "origin", f"{commit}:refs/heads/main"], cwd=home, capture_output=True, text=True)
         return "Backed up to GitHub." if done.returncode == 0 else f"The GitHub backup FAILED, tell Dan: {done.stderr.strip()}"
 
     def go(self, words):
