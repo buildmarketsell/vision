@@ -213,11 +213,22 @@ class Ship:
                 file.unlink()
         pushed = "Not pushed."
         if self.config.get("push"):
-            done = subprocess.run(["git", "push", "-q", "origin", "main"], cwd=home, capture_output=True, text=True)
-            pushed = "Backed up to GitHub." if done.returncode == 0 else f"The GitHub backup FAILED, tell Dan: {done.stderr.strip()}"
+            pushed = self.push(home)
         print(f"SHIPPED as {commit}. {pushed}\n"
               "Now: 1) anything that made this harder than it should be: one line in docs/friction.md (next branch). "
               f"2) Report to Dan in plain words: the outcome, what you checked, what is left. Undo: git revert -m 1 {commit}")
+
+    def push(self, home):
+        """A backup goes only to a repo GitHub itself calls private. VISION's was public while every note said private (2026-12-02)."""
+        try:
+            asked = subprocess.run(["gh", "repo", "view", git("remote", "get-url", "origin", cwd=home), "--json", "isPrivate", "--jq", ".isPrivate"],
+                                   capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            asked = None
+        if not asked or asked.returncode or asked.stdout.strip() != "true":
+            return "NOT backed up: GitHub does not confirm this repo is private. Tell Dan; never push it by hand."
+        done = subprocess.run(["git", "push", "-q", "origin", "main"], cwd=home, capture_output=True, text=True)
+        return "Backed up to GitHub." if done.returncode == 0 else f"The GitHub backup FAILED, tell Dan: {done.stderr.strip()}"
 
     def go(self, words):
         self.ready()
