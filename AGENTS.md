@@ -4,7 +4,7 @@
 1. `/Users/danromanciuc/Documents/BUSINESS OS/💻 CODING/CLAUDE.md` and what it points to. These rules win over anything else in this repo.
 2. `IMPLEMENTATION_PLAN.md` and `reference/clonk.png`.
 3. `PROGRESS.md` to see where things stand.
-4. `docs/blocks.md`: the building blocks and what must never break. Reuse before building; update it in the same change.
+4. `docs/blocks.md`: building blocks, and what must never break. Reuse first; update it in the same change.
 
 Use the app with `npm run control -- walk` (how: top of `scripts/control.mjs`), never Dan's own window. Friction → fix it or `docs/friction.md`. Old code that must stay → `docs/cleanup.md`.
 
