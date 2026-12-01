@@ -32,10 +32,13 @@ test('calendar page: Calendar in the menu fills the window with the week, see ev
     await page.screenshot({ animations: 'disabled', path: 'test-results/calendar-week.png' });
 
     const today = calendar.locator('.week-column[data-today="true"]');
-    const box = await today.boundingBox();
-    if (!box) throw new Error('no today column');
     // The fake garage call sits two hours from now (on the hour); between 20:00 and 21:00 that is 22:00, so click 20:00 instead.
     const hour = new Date(Date.now() + 2 * 60 * 60_000).getHours() === 22 ? 20 : 22;
+    // Scroll there first: late at night the fake call is at 01:00 and showing it leaves the evening out of view.
+    const scroller = calendar.locator('.week-scroll');
+    await scroller.evaluate((element, top) => (element.scrollTop = top), (hour - 2) * 48);
+    const box = await today.boundingBox();
+    if (!box) throw new Error('no today column');
     await page.mouse.click(box.x + box.width / 2, box.y + hour * 48 + 10);
     const form = page.locator('.calendar-popover').getByRole('form', { name: 'New event' });
     await expect(form.getByRole('textbox', { name: 'Start time' })).toHaveValue(`${hour}:00`);
@@ -49,7 +52,6 @@ test('calendar page: Calendar in the menu fills the window with the week, see ev
     // On a day without events: the fake ones move with the clock, and a drag can't start on one.
     const column = calendar.locator('.week-column:not(:has(.week-event))').first();
     await column.scrollIntoViewIfNeeded();
-    const scroller = calendar.locator('.week-scroll');
     await scroller.evaluate((element) => (element.scrollTop = 14 * 48));
     const area = await column.boundingBox();
     if (!area) throw new Error('no column');

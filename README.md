@@ -2,7 +2,7 @@
 
 Dan's personal macOS workspace: a file tree, a code editor and Claude Code side by side, on floating cards over a wallpaper. Personal use only.
 
-The plan is in `IMPLEMENTATION_PLAN.md`, progress in `PROGRESS.md`, rules for coding agents in `AGENTS.md`.
+The plan is in `IMPLEMENTATION_PLAN.md`, progress in `PROGRESS.md`, rules for coding agents in `AGENTS.md` (notes per feature in `docs/agents/`).
 
 ## Setup
 
