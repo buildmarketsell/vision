@@ -16,7 +16,7 @@ if [ ! -f "$pass" ] || [ "$(cat "$pass")" != "$(cat "$merge")" ]; then
   exit 1
 fi
 missing=""
-for line in "Why: .*[^ ]" "Risk: *\(low\|medium\|high\)" "Blocks: .*[^ ]" "Door: *\(one\|two\)-way" "Cleanup: .*[^ ]" "Checked: .*[^ ]"; do
+for line in "Why: .*[^ ]" "Risk: *\(low\|medium\|high\|critical\)" "Blocks: .*[^ ]" "Door: *\(one\|two\)-way" "Cleanup: .*[^ ]" "Checked: .*[^ ]"; do
   grep -q "^$line" "$1" || missing="$missing ${line%%:*}:"
 done
 [ -z "$missing" ] && exit 0

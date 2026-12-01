@@ -1,10 +1,26 @@
 {
   "checks": [
+    "python3 .claude/hooks/live_check.py",
     "python3 .claude/hooks/project_check.py",
     "python3 .claude/hooks/slop.py",
     "npm run check --silent",
-    "VISION_HEADLESS=1 npm run test:e2e --silent"
+    "VISION_HEADLESS=1 npm run test:e2e --silent",
+    "python3 .claude/hooks/report.py"
   ],
-  "high": ["src/main/documentStore.ts", "src/main/jsonListStore.ts", "src/main/stateStore.ts", "src/main/secrets.ts", "src/main/paths.ts", "src/main/workspace/fileSystem.ts", "src/preload/*"],
-  "push": false
+  "high": [
+    "src/main/documentStore.ts",
+    "src/main/jsonListStore.ts",
+    "src/main/stateStore.ts",
+    "src/main/secrets.ts",
+    "src/main/paths.ts",
+    "src/main/workspace/fileSystem.ts",
+    "src/preload/*"
+  ],
+  "push": true,
+  "critical": [],
+  "public": "Dan, 2026-12-02: dont make vision repo private",
+  "scan_allow": [
+    "@x[.]com$",
+    "@group[.]calendar[.]google[.]com$"
+  ]
 }
