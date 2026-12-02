@@ -87,3 +87,20 @@ Ending an agent's long chat and starting a new one that carries only a short han
 
 **Handoff note**:
 The few lines an agent writes about where things stand before a fresh chat. Added to its system prompt until the next fresh chat.
+
+## Engines (Dan, 2026-12-02)
+
+**Engine**:
+The program that answers in a Claude tab: Claude, Codex or OpenCode. Picked in the tab's top bar, shared by Chat and Terminal; the composer's model picker shows that engine's models. New chats start in Claude.
+_Avoid_: provider, backend, agent (in UI text)
+
+**Hand-off**:
+The summary of the chat so far (Dan's messages, the replies, files changed) that VISION gives the new engine when Dan switches mid-chat, in the same tab. The old engine's conversation stays saved.
+_Avoid_: context transfer, migration
+
+**Limit banner**:
+Shown when an engine says its usage limit is reached: "Continue in Codex" first, "Continue in OpenCode (free)" second.
+_Avoid_: quota error
+
+**Free model**:
+An OpenCode model that costs nothing and needs no account, but may train on the chat. In a client folder VISION asks once per chat before using one.
