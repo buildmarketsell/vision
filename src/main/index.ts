@@ -1,6 +1,8 @@
 import { app } from 'electron';
+import { join } from 'node:path';
 import { APP_NAME } from '../shared/app';
 import { registerAppHandlers } from './appHandlers';
+import { logCrashes } from './log';
 import { buildAppMenu } from './menu';
 import { mainFeatures } from './registry';
 import { resolveShellPath } from './shellEnv';
@@ -17,7 +19,11 @@ app.setName(APP_NAME);
 
 // Tests run with their own, throwaway settings folder.
 const testUserData = process.env['VISION_USER_DATA'];
-if (testUserData) app.setPath('userData', testUserData);
+if (testUserData) {
+  app.setPath('userData', testUserData);
+  app.setPath('logs', join(testUserData, 'logs'));
+}
+logCrashes();
 // Background mode for tests: no Dock icon and no visible windows.
 if (process.env['VISION_HEADLESS'] === '1') app.dock?.hide();
 

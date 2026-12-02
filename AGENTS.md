@@ -22,6 +22,7 @@ A change that touches two areas reads both. Not listed: `grep -ril "<word>" docs
 | Notion view / Database | `docs/agents/notion.md` |
 | To-do or Content | `docs/agents/todo-content.md` |
 | Menu, sidebar, tab bar, dashboard, empty workspace, ⌘K search, settings | `docs/agents/shell.md` |
+| Rebuild and restart VISION (after every shipped change) | `docs/agents/restart.md` |
 | Anything visual: look, themes, colors, motion, scrollbars, app icon | `docs/agents/look.md` |
 
 - **Decided, don't undo:** a note with Dan's name and a date is a decision. Keep it, even if it looks odd or redundant; if a request clashes with it, say so and ask. When Dan changes his mind, replace the note, don't add a second one.
@@ -33,7 +34,7 @@ VISION is Dan's personal macOS desktop app: a VS Code style workspace with Claud
 
 ## Conventions
 - Branches: `feature/...`, `fix/...`, `experiment/...`. Never work on `main`; reach `main` only with `python3 .claude/hooks/ship.py` (do what it prints, run it again until SHIPPED).
-- Commits: `type: short description`. Never push by hand: `ship.py` backs up, and only if GitHub confirms the repo is private.
+- Commits: `type: short description`. Never push: the repo is public (Dan's choice, 2026-12-02) and goes up only when he says "push" (`guides/git.md`). Nothing personal in code, notes, tests or commit messages.
 - Remote: GitHub repo `vision` (account `buildmarketsell`), found PUBLIC on 2026-12-02.
 - Claude only through the `claude` CLI. No API keys, never touch its credentials.
 
@@ -76,10 +77,6 @@ Every page that fills the window uses the shared page frame in `styles.css`; nev
 - A page's own rule that changes the frame's padding or margin uses a compound selector (`.content-column.page-column`), so it wins whatever order the CSS files load in.
 - Spacing only from the 4/8/12/16/24/32/48 scale (`--space-*`), colors only from theme tokens.
 - Check every new page with the menu and sidebar both open and hidden, at 1440 and 900 wide. `tests/e2e/pageFrame.spec.ts` checks To-do, Content and Settings that way; add each new page to its list.
-
-## Rebuild and restart (Dan's routine)
-- When a change is done and tested, merge it into `main` and push. Then offer to rebuild and restart: restarting closes Dan's open chats, so ask first (he has said yes every time so far).
-- Restart: quit VISION, `npm run dist` (with `ELECTRON_RUN_AS_NODE` unset), copy it to Applications (`ditto dist/mac-arm64/VISION.app /Applications/VISION.app`), then open `/Applications/VISION.app` with a clean environment (`env -i HOME=… USER=… SHELL=… LANG=… PATH=/usr/bin:/bin:/usr/sbin:/sbin open …`). Launched straight from a Claude Code session, VISION inherits its `CLAUDE_CODE_*` variables and the Claude panes inside it warn "Transcript saving is off".
 
 ## Gotchas
 - Automated runs (tests, screenshots) must set `VISION_HEADLESS=1`: windows render but never show and there is no Dock icon, so nothing pops up on Dan's screen. The e2e tests already do.

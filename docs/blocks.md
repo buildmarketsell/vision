@@ -15,7 +15,8 @@ Read before building anything new: reuse or extend a block here instead of writi
 ## App and windows
 - `src/main/index.ts` `src/main/registry.ts`: app start, and the background half of each feature
 - `src/main/windows.ts` `src/main/menu.ts` `src/main/appHandlers.ts`: windows, the macOS menu, app-level requests
-- `src/main/log.ts`: write an error to VISION's log
+- `src/main/log.ts`: write an error or a crash to VISION's log (tests have their own)
+- `src/shared/crashPlace.ts`: what a crash may say in the log, and how often
 - `src/main/shellEnv.ts`: the shell PATH, needed to find `claude`
 - `src/shared/ipc.ts` `src/shared/agentsIpc.ts`: every message between window and background, typed
 - `src/shared/app.ts`: app name and limits
